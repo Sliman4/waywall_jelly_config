@@ -45,6 +45,7 @@ return function(cfg, remaps)
             sensitivity = (cfg.sens_change.enabled and cfg.sens_change.normal) or 1.0,
             raw_sensitivity = (cfg.sens_change.enabled and cfg.sens_change.normal) or 1.0,
             confine_pointer = false,
+            disable_ingame_scroll = true,
         },
         theme = {
             background = cfg.bg_col,

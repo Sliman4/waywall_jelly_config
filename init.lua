@@ -4,7 +4,7 @@ local main = require("main")
 local remaps = require("remaps")
 
 local cfg = {
-    debug_text = true,
+    debug_text = false,
 
     -- ==== LOOKS ====
     resolution = { 2560, 1440 },
@@ -49,9 +49,9 @@ local cfg = {
 
     -- ==== MACROS ====
     -- resolution changes
-    thin = { key = "*-Alt_L", f3_safe = false, ingame_only = true },
-    wide = { key = "*-B", f3_safe = true, ingame_only = true },
-    tall = { key = "*-F4", f3_safe = false, ingame_only = false },
+    thin = { key = "*-Down", f3_safe = true, ingame_only = true },
+    wide = { key = "*-Left", f3_safe = true, ingame_only = true },
+    tall = { key = "*-Up", f3_safe = false, ingame_only = true },
 
     -- startup actions
     toggle_fullscreen_key = "Shift-O",
@@ -74,7 +74,7 @@ local cfg = {
 
 
     -- ==== MISC ====
-    sens_change = { enabled = false, normal = 1.0, tall = 0.1 },
+    sens_change = { enabled = true, normal = 12.8000006, tall = 0.86348038 },
     enable_resize_animations = false,
 
 }
