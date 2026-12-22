@@ -54,12 +54,11 @@ local cfg = {
     tall = { key = "*-Up", f3_safe = false, ingame_only = true },
 
     -- startup actions
-    toggle_fullscreen_key = "Shift-O",
+    toggle_fullscreen_key = "Ctrl-O",
     launch_paceman_key = "Shift-P",
 
     -- during game actions
     toggle_ninbot_key = "*-apostrophe",
-    toggle_remaps_key = "Insert",
 
 
     -- ==== KEYBOARD ====
@@ -70,12 +69,13 @@ local cfg = {
         variant = "basic",
         options = "caps:none",
     },
-    remaps_text_config = { text = "chat mode", x = 100, y = 100, size = 2, color = "#000000" },
 
 
     -- ==== MISC ====
     sens_change = { enabled = true, normal = 12.8000006, tall = 0.86348038 },
     enable_resize_animations = false,
+    disable_ingame_scroll = true,                  -- requires Sliman4/waywall-aislop
+    fps_limit = { enabled = true, in_menus = 60 }, -- refresh rate while playing, requires MangoHud
 
 }
 

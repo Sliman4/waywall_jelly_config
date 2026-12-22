@@ -15,19 +15,9 @@ local overlay_path = waywall_config_path .. "resources/measuring_overlay.png"
 local stretched_overlay_path = waywall_config_path .. "resources/stretched_overlay.png"
 
 -- ==== INITS ====
-local remaps_active = true
 local rebind_text = nil
 local paceman_text = nil
 local thin_active = false
-local keybinds_text = nil
-local debug_text1 = nil
-local debug_text2 = nil
-local debug_text3 = nil
-local debug_text4 = nil
-local debug_text = "Press Shift + I to show keybinds.\n\n" ..
-    "Look at the Github's README for a guide to config.\n\n" ..
-    "disable this message by setting\n" ..
-    "\'debug_text\' to false in ~/.config/waywall/init.lua\n"
 
 -- ==== CONFIG TABLE ====
 
@@ -45,7 +35,7 @@ return function(cfg, remaps)
             sensitivity = (cfg.sens_change.enabled and cfg.sens_change.normal) or 1.0,
             raw_sensitivity = (cfg.sens_change.enabled and cfg.sens_change.normal) or 1.0,
             confine_pointer = false,
-            disable_ingame_scroll = true,
+            disable_ingame_scroll = cfg.disable_ingame_scroll,
         },
         theme = {
             background = cfg.bg_col,
@@ -374,20 +364,6 @@ return function(cfg, remaps)
         cfg.thin_res[1], cfg.thin_res[2]
     )
 
-    -- ==== DEBUG TEXT ====
-    waywall.listen("load", function()
-        if cfg.debug_text then
-            debug_text1 = waywall.text(debug_text,
-                { x = 10, y = 10, color = "#FFFF00", size = 3 })
-            debug_text2 = waywall.text(debug_text,
-                { x = 11, y = 11, color = "#FFFF00", size = 3 })
-            debug_text3 = waywall.text(debug_text,
-                { x = 13, y = 13, color = "#000000", size = 3 })
-            debug_text4 = waywall.text(debug_text,
-                { x = 14, y = 14, color = "#000000", size = 3 })
-        end
-    end)
-
     -- ==== RESIZING STATES ====
     local thin_enable = function()
         thin_active = true
@@ -443,22 +419,13 @@ return function(cfg, remaps)
         wide = make_res(cfg.wide_res[1], cfg.wide_res[2], wide_enable, res_disable),
     }
 
-    local function chat_mode_helper(body)
-        return function()
-            if not remaps_active then
-                return false
-            end
-            return body()
-        end
-    end
-
     local function resize_helper(mode, run, ingame_only)
-        local resize = chat_mode_helper(function()
+        local resize = function()
             if mode.f3_safe and waywall.get_key("F3") then
                 return false
             end
             return run()
-        end)
+        end
 
         if ingame_only then
             return helpers.ingame_only(resize)
@@ -474,9 +441,9 @@ return function(cfg, remaps)
         [cfg.wide.key] = resize_helper(cfg.wide, resolutions.wide, cfg.wide.ingame_only),
         [cfg.tall.key] = resize_helper(cfg.tall, resolutions.tall, cfg.tall.ingame_only),
 
-        [cfg.toggle_fullscreen_key] = chat_mode_helper(waywall.toggle_fullscreen),
+        [cfg.toggle_fullscreen_key] = waywall.toggle_fullscreen,
 
-        [cfg.launch_paceman_key] = chat_mode_helper(function()
+        [cfg.launch_paceman_key] = function()
             if paceman_text then return end
             if is_pacem_running() then
                 print("Paceman Already Running")
@@ -494,9 +461,9 @@ return function(cfg, remaps)
                 paceman_text:close()
                 paceman_text = nil
             end
-        end),
+        end,
 
-        [cfg.toggle_ninbot_key] = chat_mode_helper(function()
+        [cfg.toggle_ninbot_key] = helpers.ingame_only(function()
             if not is_ninb_running() then
                 waywall.exec("java -Dawt.useSystemAAFontSettings=on -jar " .. nb_path)
                 print("Ninbot launched in waywall")
@@ -506,76 +473,11 @@ return function(cfg, remaps)
             end
         end),
 
-        [cfg.toggle_remaps_key] = function()
-            if rebind_text then
-                rebind_text:close()
-                rebind_text = nil
-            end
-            if remaps_active then
-                remaps_active = false
-                waywall.set_remaps({})
-
-                if cfg.xkb_config.enabled then
-                    waywall.set_keymap({
-                        layout = nil,
-                        rules = nil,
-                        variant = nil,
-                        options = nil,
-                    })
-                end
-
-                rebind_text = waywall.text(cfg.remaps_text_config.text,
-                    {
-                        x = cfg.remaps_text_config.x,
-                        y = cfg.remaps_text_config.y,
-                        color = cfg.remaps_text_config.color,
-                        size = cfg.remaps_text_config.size
-                    })
-            else
-                remaps_active = true
-                waywall.set_remaps(remaps)
-
-                if cfg.xkb_config.enabled then
-                    waywall.set_keymap({
-                        layout = cfg.xkb_config.layout,
-                        rules = cfg.xkb_config.rules,
-                        variant = cfg.xkb_config.variant,
-                        options = cfg.xkb_config.options
-                    })
-                end
-            end
-        end,
-
-        ["Shift-I"] = chat_mode_helper(function()
-            if keybinds_text then
-                keybinds_text:close()
-                keybinds_text = nil
-                return false
-            end
-            keybinds_text = waywall.text(
-                "KEYBINDS:\n" ..
-                "Thin = " .. cfg.thin.key .. "\n" ..
-                "Wide = " .. cfg.wide.key .. "\n" ..
-                "Tall = " .. cfg.tall.key .. "\n" ..
-                "Toggle Ninbot = " .. cfg.toggle_ninbot_key .. "\n" ..
-                "Launch paceman = " .. cfg.launch_paceman_key .. "\n" ..
-                "Fullscreen = " .. cfg.toggle_fullscreen_key .. "\n" ..
-                "Chat Mode = " .. cfg.toggle_remaps_key .. "\n"
-                ,
-                { x = 10, y = 10, color = "#FFFFFF", size = 3 })
-            if debug_text1 and debug_text2 and debug_text3 and debug_text4 then
-                debug_text1:close()
-                debug_text1 = nil
-                debug_text2:close()
-                debug_text2 = nil
-                debug_text3:close()
-                debug_text3 = nil
-                debug_text4:close()
-                debug_text4 = nil
-            end
-        end),
-
     }
+
+    if cfg.fps_limit.enabled then
+        require("fps_limit")(cfg.fps_limit.in_menus)
+    end
 
     require("extras")(config)
 
